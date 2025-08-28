@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 @NotNull(message = "WithdrawRequest cannot be null!")
 public record WithdrawRequest(
         @NotNull(message = "Account number cannot be null!")
-        @Size(min = 4, max = 4, message = "Account Number size must be 4!")
+        @Size(min = 4, max = 4, message = "Account Number size must be 4 numbers!")
         @NumberFormat
         String accountNumber,
 

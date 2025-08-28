@@ -1,4 +1,4 @@
-package io.progressoft.mainproject.validator;
+package io.progressoft.mainproject.utility.validator;
 
 import jakarta.validation.*;
 
