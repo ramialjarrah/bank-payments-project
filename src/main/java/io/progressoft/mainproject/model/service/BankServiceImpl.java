@@ -4,6 +4,8 @@ import io.progressoft.mainproject.model.repository.BankRepository;
 import io.progressoft.mainproject.model.repository.TransferRepository;
 import io.progressoft.mainproject.model.repository.entities.AccountEntity;
 import io.progressoft.mainproject.model.repository.entities.TransferEntity;
+import io.progressoft.mainproject.model.repository.entities.UserEntity;
+import io.progressoft.mainproject.model.service.domain.AccountDomain;
 import io.progressoft.mainproject.model.service.request.DepositRequest;
 import io.progressoft.mainproject.model.service.request.TransferRequest;
 import io.progressoft.mainproject.model.service.request.WithdrawRequest;
@@ -66,4 +68,11 @@ public class BankServiceImpl implements BankService {
         TransferEntity transferEntity = new TransferEntity(LocalDateTime.now().toString(), "Transfer", transferRequest.amount(), transferRequest.fromAccountNum(), transferRequest.toAccountNum());
         transferRepository.record(transferEntity);
     }
+
+    public AccountDomain getAccount(String accountNumber){
+        AccountEntity accountEntity = bankRepository.getAccount(accountNumber);
+        UserEntity userEntity = accountEntity.getUser();
+        return new AccountDomain(userEntity,accountEntity.getAccountNumber(),accountEntity.getBalance());
+    }
+
 }

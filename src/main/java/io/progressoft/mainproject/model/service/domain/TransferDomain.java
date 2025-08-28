@@ -1,15 +1,17 @@
 package io.progressoft.mainproject.model.service.domain;
 
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
 
-@NoArgsConstructor
+
 @Getter
 @Setter
+@AllArgsConstructor
 public class TransferDomain {
     String timeStamp;
     String operationType;
