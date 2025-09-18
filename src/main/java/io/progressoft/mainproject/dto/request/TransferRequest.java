@@ -1,4 +1,4 @@
-package io.progressoft.mainproject.model.service.request;
+package io.progressoft.mainproject.dto.request;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -17,7 +17,6 @@ public record TransferRequest(
 
         @NotNull(message = "credited account cannot be null!")
         @Size(min = 4, max = 4, message = "Account Number size must be 4 numbers!")
-        @NumberFormat
         String toAccountNum,
 
         @NotNull(message = "amount to transfer cannot be null!")

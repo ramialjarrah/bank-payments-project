@@ -8,6 +8,7 @@ import lombok.Setter;
 @Getter
 @NoArgsConstructor
 public class UserDomain {
+    String id;
     String userName;
     Integer age;
     String Address;

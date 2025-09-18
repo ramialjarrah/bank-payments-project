@@ -1,78 +1,69 @@
 package io.progressoft.mainproject.model.service;
 
-import io.progressoft.mainproject.model.repository.BankRepository;
-import io.progressoft.mainproject.model.repository.TransferRepository;
-import io.progressoft.mainproject.model.repository.entities.AccountEntity;
-import io.progressoft.mainproject.model.repository.entities.TransferEntity;
-import io.progressoft.mainproject.model.repository.entities.UserEntity;
+import io.progressoft.mainproject.dto.request.DepositRequest;
+import io.progressoft.mainproject.dto.request.TransferRequest;
+import io.progressoft.mainproject.dto.request.WithdrawRequest;
 import io.progressoft.mainproject.model.service.domain.AccountDomain;
-import io.progressoft.mainproject.model.service.request.DepositRequest;
-import io.progressoft.mainproject.model.service.request.TransferRequest;
-import io.progressoft.mainproject.model.service.request.WithdrawRequest;
+import io.progressoft.mainproject.model.service.domain.TransferDomain;
 import io.progressoft.mainproject.utility.validator.BeanValidator;
+import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
 
 @Validated
+@Service
 public class BankServiceImpl implements BankService {
-    BankRepository bankRepository;
-    TransferRepository transferRepository;
+    TransferService transferService;
+    private final AccountService accountService;
 
-    public BankServiceImpl(BankRepository bankRepository, TransferRepository transferRepository) {
-        this.bankRepository = bankRepository;
-        this.transferRepository = transferRepository;
+    public BankServiceImpl(TransferService transferService, AccountService accountService) {
+        this.transferService = transferService;
+        this.accountService = accountService;
     }
 
     @Override
+    @Transactional
     public void deposit(@NotNull DepositRequest depositRequest) {
         BeanValidator.validate(depositRequest);
-        AccountEntity accountEntity = bankRepository.getAccount(depositRequest.accountNumber());
-        accountEntity.setBalance(accountEntity.getBalance().add(depositRequest.amount()));
-        bankRepository.updateAccount(accountEntity);
-        TransferEntity transferEntity = new TransferEntity(LocalDateTime.now().toString(), "Deposit", depositRequest.amount(), depositRequest.accountNumber(), "N/A");
-        transferRepository.record(transferEntity);
+        AccountDomain accountDomain = accountService.findByAccountNumber(depositRequest.accountNumber());
+        accountDomain.setBalance(accountDomain.getBalance().add(depositRequest.amount()));
+        accountService.updateAccount(accountDomain);
+        TransferDomain transferDomain = new TransferDomain(LocalDateTime.now().toString(), "Deposit", depositRequest.amount(), depositRequest.accountNumber(), "N/A");
+        transferService.record(transferDomain);
     }
 
     @Override
+    @Transactional
     public void withdraw(@NotNull WithdrawRequest withdrawRequest) {
         BeanValidator.validate(withdrawRequest);
-        AccountEntity accountEntity = bankRepository.getAccount(withdrawRequest.accountNumber());
-        if (accountEntity.getBalance().compareTo(withdrawRequest.amount()) < 0) {
+        AccountDomain accountDomain = accountService.findByAccountNumber(withdrawRequest.accountNumber());
+        if (accountDomain.getBalance().compareTo(withdrawRequest.amount()) < 0) {
             throw new RuntimeException("Can't withdraw! your account does not have enough cash");
         }
-        accountEntity.setBalance(accountEntity.getBalance().subtract(withdrawRequest.amount()));
-        bankRepository.updateAccount(accountEntity);
-
-        TransferEntity transferEntity = new TransferEntity(LocalDateTime.now().toString(), "Withdraw", withdrawRequest.amount(), "N/A", withdrawRequest.accountNumber());
-        transferRepository.record(transferEntity);
-
+        accountDomain.setBalance(accountDomain.getBalance().subtract(withdrawRequest.amount()));
+        accountService.updateAccount(accountDomain);
+        TransferDomain transferDomain = new TransferDomain(LocalDateTime.now().toString(), "Withdraw", withdrawRequest.amount(), "N/A", withdrawRequest.accountNumber());
+        transferService.record(transferDomain);
     }
 
     @Override
+    @Transactional
     public void transfer(@NotNull TransferRequest transferRequest) {
         BeanValidator.validate(transferRequest);
-        AccountEntity fromAccount = bankRepository.getAccount(transferRequest.fromAccountNum());
+        AccountDomain fromAccount = accountService.findByAccountNumber(transferRequest.fromAccountNum());
         if (fromAccount.getBalance().compareTo(transferRequest.amount()) < 0) {
             throw new RuntimeException("Your don't have enough balance!");
         }
-        AccountEntity toAccount = bankRepository.getAccount(transferRequest.toAccountNum());
-
-        //TODO should add transaction
+        AccountDomain toAccount = accountService.findByAccountNumber(transferRequest.toAccountNum());
         fromAccount.setBalance(fromAccount.getBalance().subtract(transferRequest.amount()));
         toAccount.setBalance(toAccount.getBalance().add(transferRequest.amount()));
-        bankRepository.updateAccount(fromAccount);
-        bankRepository.updateAccount(toAccount);
-
-        TransferEntity transferEntity = new TransferEntity(LocalDateTime.now().toString(), "Transfer", transferRequest.amount(), transferRequest.fromAccountNum(), transferRequest.toAccountNum());
-        transferRepository.record(transferEntity);
-    }
-
-    public AccountDomain getAccount(String accountNumber){
-        AccountEntity accountEntity = bankRepository.getAccount(accountNumber);
-        UserEntity userEntity = accountEntity.getUser();
-        return new AccountDomain(userEntity,accountEntity.getAccountNumber(),accountEntity.getBalance());
+        accountService.updateAccount(fromAccount);
+        accountService.updateAccount(toAccount);
+        TransferDomain transferDomain = new TransferDomain(LocalDateTime.now().toString(), "Transfer", transferRequest.amount(), transferRequest.fromAccountNum(), transferRequest.toAccountNum());
+        transferService.record(transferDomain);
     }
 
 }

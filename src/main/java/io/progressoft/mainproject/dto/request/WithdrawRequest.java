@@ -1,4 +1,4 @@
-package io.progressoft.mainproject.model.service.request;
+package io.progressoft.mainproject.dto.request;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

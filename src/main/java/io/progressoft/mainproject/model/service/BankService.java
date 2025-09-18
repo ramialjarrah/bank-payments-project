@@ -1,17 +1,16 @@
 package io.progressoft.mainproject.model.service;
 
-import io.progressoft.mainproject.model.service.domain.AccountDomain;
-import io.progressoft.mainproject.model.service.request.DepositRequest;
-import io.progressoft.mainproject.model.service.request.TransferRequest;
-import io.progressoft.mainproject.model.service.request.WithdrawRequest;
+import io.progressoft.mainproject.dto.request.DepositRequest;
+import io.progressoft.mainproject.dto.request.TransferRequest;
+import io.progressoft.mainproject.dto.request.WithdrawRequest;
+import jakarta.validation.constraints.NotNull;
+
 
 public interface BankService {
-    void deposit(DepositRequest depositRequest);
+    void deposit(@NotNull DepositRequest depositRequest);
 
-    void withdraw(WithdrawRequest withdrawRequest);
+    void withdraw(@NotNull WithdrawRequest withdrawRequest);
 
-    void transfer(TransferRequest transferRequest);
-
-    AccountDomain getAccount(String accountNumber);
+    void transfer(@NotNull TransferRequest transferRequest);
 
 }
